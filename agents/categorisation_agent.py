@@ -1,9 +1,17 @@
-"""ANALYSE: gives every new transaction a category."""
+"""ANALYSE: gives every new or fallback transaction a category using learned and static rules."""
 from services.analytics_service import category_for
 
 
 def run(conn, user):
-    rows = conn.execute("SELECT id, merchant_normalised FROM transactions WHERE user_id=? AND category IS NULL", (user,)).fetchall()
+    rows = conn.execute(
+        "SELECT id, merchant_normalised, category, category_source FROM transactions "
+        "WHERE user_id=? AND (category IS NULL OR category_source='fallback')",
+        (user,),
+    ).fetchall()
+    updated = 0
     for r in rows:
-        conn.execute("UPDATE transactions SET category=?, category_source=? WHERE id=?", (*category_for(r[1]), r[0]))
-    return {"status": "success", "message": f"Categorised {len(rows)} new transactions", "data": {}}
+        cat, src = category_for(r[1], conn, user)
+        if cat != r[2] or src != r[3]:
+            conn.execute("UPDATE transactions SET category=?, category_source=? WHERE id=?", (cat, src, r[0]))
+            updated += 1
+    return {"status": "success", "message": f"Categorised {updated} transactions with rules & learned memory", "data": {}}

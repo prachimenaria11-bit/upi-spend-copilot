@@ -1,12 +1,43 @@
-{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block page %}<form><label>Month <select name="month">{% for m in months %}<option {% if m==month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label> <button>Show</button></form>
-{% if not s.count %}<section><p>No transactions yet. <a href="{{ url_for('upload') }}">Load the sample data or upload a CSV</a>.</p></section>{% endif %}
-<div class="grid">{% for label, value in [('Total spent', s.spent|rupees), ('Total received', s.received|rupees), ('Transactions', s.count), ('Duplicates', s.duplicates), ('Unusual', s.unusual)] %}<section><h3>{{ label }}</h3><p class="big">{{ value }}</p></section>{% endfor %}</div>
-<div class="grid wide"><section><h3>Spending trend (running total, ₹)</h3><div class="ch"><canvas id="line" role="img" aria-label="Total spent {{ s.spent|rupees }}"></canvas></div></section>
-<section><h3>By category (₹)</h3><div class="ch"><canvas id="cat" role="img" aria-label="{% for c, v in s.categories.items() %}{{ c }} {{ v|rupees }}. {% endfor %}"></canvas></div></section>
-<section><h3>Daily spending (₹)</h3><div class="ch"><canvas id="day" role="img" aria-label="Daily spending, listed in the calendar"></canvas></div></section>
-<section><h3>Spending calendar</h3><div class="cal">{% for n in range(1, 32) %}{% set key = '%02d'|format(n) %}{% if key in s.daily %}{% set v = s.daily[key] %}<div style="border-bottom-color:{{ '#b85c55' if v > 3000 else '#d5a34a' if v > 1000 else '#64866f' }}" title="₹{{ '%.2f'|format(v) }}">{{ n }}<br>{{ 'High' if v > 3000 else 'Mid' if v > 1000 else 'Low' }}</div>{% endif %}{% endfor %}</div><p>Low: up to ₹1,000. Mid: up to ₹3,000. High: above ₹3,000. Days with no spending are not shown.</p></section></div>
-<div class="grid wide"><section><h3>Budgets</h3>{% for b in s.budgets %}<p>{{ b.category }}: {{ b.used|rupees }} of {{ b.limit|rupees }} ({{ b.percent }}%, {{ b.status }})<progress max="100" value="{{ b.percent }}"></progress></p>{% else %}<p>No budgets for this month. Add one in Budget Planner.</p>{% endfor %}</section>
-<section><h3>Recent transactions</h3>{% for t in s.recent %}<p>{{ t.txn_date }} {{ t.merchant_raw }}: {{ t.amount_paise|rupees }} ({{ t.txn_type }})</p>{% endfor %}</section>
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block page %}
+<form><label>Month <select name="month">{% for m in months %}<option {% if m==month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label> <button>Show</button></form>
+{% if not s.count %}
+<section class="tilt-card" style="text-align:center;padding:24px">
+  <h3>No transactions for this account yet</h3>
+  <p class="muted">Load the 395-row synthetic UPI dataset in one click to explore analytics, cases, and AI Copilot.</p>
+  <form method="post" action="{{ url_for('upload') }}">{{ csrf() }}<button name="action" value="sample"><i data-lucide="sparkles"></i> Load Sample UPI Data Now</button></form>
+</section>
+{% endif %}
+
+<div class="holo-card tilt-card">
+  <div>
+    <span class="badge">3D LIVE OVERVIEW • {{ month }}</span>
+    <h2 style="margin-top:8px">Safe-to-Spend Balance</h2>
+    <p class="big" style="font-size:32px;color:var(--gold)">{{ s.safe.remaining|rupees }}</p>
+    <p class="muted">~{{ s.safe.daily_allowance|rupees }}/day across {{ s.safe.days_left }} days left</p>
+  </div>
+  <div class="holo-chip" aria-hidden="true">₹</div>
 </div>
-<script type="application/json" id="data">{{ {'categories': s.categories, 'daily': s.daily, 'previous': previous}|tojson }}</script>
-<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script><script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>{% endblock %}
+
+<div class="grid">
+  <section class="tilt-card"><h3>Total spent</h3><p class="big">{{ s.spent|rupees }}</p><span class="muted">Duplicates counted once</span></section>
+  <section class="tilt-card"><h3>Total received</h3><p class="big">{{ s.received|rupees }}</p><span class="muted">Credits & refunds</span></section>
+  <section class="tilt-card"><h3>Transactions</h3><p class="big count-up" data-value="{{ s.count }}">{{ s.count }}</p><span class="muted">{{ s.duplicates }} dup • {{ s.unusual }} unusual</span></section>
+  <section class="tilt-card"><h3>Pending cases</h3><p class="big">{{ s.duplicates + s.unusual }}</p><span class="muted"><a href="{{ url_for('cases') }}" style="color:var(--gold)">Inspect cases →</a></span></section>
+</div>
+
+<div class="grid wide">
+  <section class="tilt-card"><h3>Spending trend (running total, ₹)</h3><div class="ch"><canvas id="line" role="img" aria-label="Total spent {{ s.spent|rupees }}"></canvas></div></section>
+  <section class="tilt-card"><h3>By category (₹)</h3><div class="ch"><canvas id="cat" role="img" aria-label="{% for c, v in s.categories.items() %}{{ c }} {{ v|rupees }}. {% endfor %}"></canvas></div></section>
+  <section class="tilt-card"><h3>Weekly summary (₹)</h3><div class="ch"><canvas id="week" role="img" aria-label="Weekly spending breakdown"></canvas></div></section>
+  <section class="tilt-card"><h3>Daily spending (₹)</h3><div class="ch"><canvas id="day" role="img" aria-label="Daily spending"></canvas></div></section>
+</div>
+
+<section class="tilt-card"><h3>Spending calendar</h3><div class="cal">{% for n in range(1, 32) %}{% set key = '%02d'|format(n) %}{% if key in s.daily %}{% set v = s.daily[key] %}<div style="border-bottom-color:{{ '#b85c55' if v > 3000 else '#d5a34a' if v > 1000 else '#64866f' }}" title="₹{{ '%.2f'|format(v) }}">{{ n }}<br>{{ 'High' if v > 3000 else 'Mid' if v > 1000 else 'Low' }}</div>{% endif %}{% endfor %}</div><p class="muted">Low: up to ₹1,000. Mid: up to ₹3,000. High: above ₹3,000. Days with no spending are not shown.</p></section>
+
+<div class="grid wide">
+  <section class="tilt-card"><h3>Budgets</h3>{% for b in s.budgets %}<p>{{ b.category }}: {{ b.used|rupees }} of {{ b.limit|rupees }} ({{ b.percent }}%, <span class="badge {{ 'bad' if b.status=='Over budget' else 'warn' if b.status=='Warning' else 'ok' }}">{{ b.status }}</span>)<progress max="100" value="{{ [b.percent, 100]|min }}"></progress></p>{% else %}<p>No budgets for this month. <a href="{{ url_for('budgets') }}">Auto-suggest or add one in Budget Planner</a>.</p>{% endfor %}</section>
+  <section class="tilt-card"><h3>Recent transactions</h3>{% for t in s.recent %}<p>{{ t.txn_date }} {{ t.merchant_raw }}: {{ t.amount_paise|rupees }} <span class="badge">{{ t.txn_type }}</span></p>{% endfor %}</section>
+</div>
+
+<script type="application/json" id="data">{{ {'categories': s.categories, 'daily': s.daily, 'weekly': s.weekly, 'previous': previous}|tojson }}</script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script><script src="{{ url_for('static', filename='js/dashboard.js') }}?v=2"></script>{% endblock %}

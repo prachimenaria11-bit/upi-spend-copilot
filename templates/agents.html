@@ -1,2 +1,9 @@
-{% extends "base.html" %}{% block title %}Agent activity{% endblock %}{% block page %}<p>Specialised Python modules run by one orchestrator. These are records of real runs.</p><form method="post">{{ csrf() }}<button>Run agents now</button></form>
-{% for r in runs %}<section><h3>{{ r.trigger|replace('_',' ')|title }}: {{ r.overall_status }} ({{ r.started_at }} UTC)</h3><ol class="steps">{% for s in steps[r.run_id] %}<li class="{{ s.status }}"><b>{{ s.agent|replace('_',' ')|title }}</b> ({{ s.stage|replace('_',' ') }}, {{ s.status }})<br>{{ s.message }}</li>{% endfor %}</ol></section>{% else %}<section>No runs yet.</section>{% endfor %}{% endblock %}
+{% extends "base.html" %}{% block title %}Agent activity{% endblock %}{% block page %}
+<p>Specialised Python modules coordinated by one orchestrator through the 6-stage agentic loop.</p>
+<div class="loop-track">
+  {% for step, desc in [('1. Observe','Transaction Agent'),('2. Analyse','Sort, Cases, Refunds'),('3. Plan','Budgets, Goals, Bills'),('4. Execute','Human-Approved Write'),('5. Verify','DB Read-Back Check'),('6. Update','Save Context & Rules')] %}
+  <div class="loop-node tilt-card"><b>{{ step }}</b>{{ desc }}</div>
+  {% endfor %}
+</div>
+<form method="post" style="margin-bottom:14px">{{ csrf() }}<button><i data-lucide="play"></i>Run agents now</button></form>
+{% for r in runs %}<section class="tilt-card"><h3>{{ r.trigger|replace('_',' ')|title }}: <span class="badge {{ 'ok' if r.overall_status=='success' else 'bad' }}">{{ r.overall_status }}</span> ({{ r.started_at }} UTC)</h3><ol class="steps">{% for s in steps[r.run_id] %}<li class="{{ s.status }}"><b>{{ s.agent|replace('_',' ')|title }}</b> ({{ s.stage|replace('_',' ') }}, {{ s.status }})<br>{{ s.message }}</li>{% endfor %}</ol></section>{% else %}<section>No runs yet.</section>{% endfor %}{% endblock %}

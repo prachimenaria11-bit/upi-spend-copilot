@@ -1,23 +1,39 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-t="midnight">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ brand.PRODUCT_NAME }}</title>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}?v=2">
 </head>
 <body>
+  <div class="ambient-orbs" aria-hidden="true"></div>
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
   {% with messages = get_flashed_messages() %}{% for m in messages %}<p class="msg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
   {% block body %}
-  <div class="shell"><aside><h2>Spend Copilot</h2>
-    {% for group, items in [('Overview', [('dashboard','Dashboard','layout-dashboard')]), ('Transactions', [('transactions','All transactions','list'), ('cases','Spending cases','search'), ('upload','Upload data','upload')]), ('Planning', [('budgets','Budget planner','wallet')]), ('AI and automation', [('copilot','Copilot','message-circle'), ('approvals','Approvals','circle-check'), ('agents','Agent activity','bot'), ('audit','Audit log','shield-check')])] %}
-    <small>{{ group }}</small>{% for end, label, icon in items %}<a href="{{ url_for(end) }}" {% if request.endpoint==end %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i>{{ label }}</a>{% endfor %}{% endfor %}
+  <div class="shell"><aside><h2><i data-lucide="sparkles"></i>Spend Copilot</h2>
+    {% for group, items in [
+      ('Overview', [('dashboard','Dashboard','layout-dashboard')]),
+      ('Transactions', [('transactions','All transactions','list'), ('cases','Spending cases','search'), ('sorter','Teach the sorter','wand-sparkles'), ('upload','Upload data','upload')]),
+      ('Planning', [('budgets','Budget planner','wallet'), ('goals','Goals & simulator','target'), ('subscriptions','Subs & refunds','repeat')]),
+      ('AI and automation', [('copilot','Copilot','message-circle'), ('approvals','Approvals','circle-check'), ('agents','Agent activity','bot'), ('audit','Audit log','shield-check')])
+    ] %}
+    <small>{{ group }}</small>{% for end, label, icon in items %}<a href="{{ url_for(end) }}" {% if request.endpoint==end %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i>{{ label }}{% if end=='approvals' and pending_approvals %} <span class="badge">{{ pending_approvals }}</span>{% endif %}</a>{% endfor %}{% endfor %}
     <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button>Log out</button></form></aside>
-  <main><header><h1>{% block title %}{% endblock %}</h1><select id="palette" aria-label="Theme"><option value="warm">Warm Professional</option><option value="midnight">Modern Midnight</option><option value="minimal">Fresh Minimal</option></select><button id="theme">Light / dark</button></header>{% block page %}{% endblock %}</main></div>
+  <main>
+    <header><h1>{% block title %}{% endblock %}</h1><select id="palette" aria-label="Theme"><option value="midnight">Modern Midnight</option><option value="warm">Warm Professional</option><option value="minimal">Fresh Minimal</option></select><button id="theme">Light / dark</button></header>
+    {% if budget_alerts %}
+    <div class="alert-bar" role="alert">
+      <span><b>Budget alert:</b> {% for b in budget_alerts %}{{ b.category }} ({{ b.percent }}%, {{ b.status }}){% if not loop.last %} • {% endif %}{% endfor %}</span>
+      <a class="button ghost" href="{{ url_for('budgets') }}">Review budgets</a>
+    </div>
+    {% endif %}
+    {% block page %}{% endblock %}
+  </main></div>
   {% endblock %}
   <footer>{{ brand.FOOTER }}</footer>
   <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}?v=2"></script>
 </body>
 </html>

@@ -1,18 +1,7 @@
-# Environment and secrets
-.env
 .venv/
-
-# Python cache
 __pycache__/
 .pytest_cache/
-
-# Local databases
-*.db
-*.sqlite
-
-# Temporary files
+data/*.db
 data/pending_*
 *.zip
-
-# Local scripts
 apply_upgrades.py

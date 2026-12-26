@@ -4,12 +4,20 @@ import time
 import uuid
 
 from agents import (analysis_agent, budgeting_agent, categorisation_agent, goal_agent, memory_verification_agent,
-                    refund_agent, reminder_agent, transaction_agent)
+                    refund_agent, reminder_agent, transaction_agent, update_agent)
 from services import audit_service
 
-PIPELINE = [("observe", transaction_agent), ("analyse", categorisation_agent), ("analyse", analysis_agent),
-            ("plan", budgeting_agent), ("plan", goal_agent), ("analyse", refund_agent),
-            ("plan", reminder_agent), ("await_approval", memory_verification_agent)]
+PIPELINE = [
+    ("observe", transaction_agent),
+    ("analyse", categorisation_agent),
+    ("analyse", analysis_agent),
+    ("analyse", refund_agent),
+    ("plan", budgeting_agent),
+    ("plan", goal_agent),
+    ("plan", reminder_agent),
+    ("await_approval", memory_verification_agent),
+    ("update", update_agent),
+]
 
 
 def _start(conn, user, trigger):
@@ -34,7 +42,7 @@ def run(conn, user, trigger):
             name, began = module.__name__.split(".")[-1], time.perf_counter()
             try:
                 result = module.run(conn, user)
-            except Exception as error:  # one failing agent must not stop the app
+            except Exception as error:
                 result, overall = {"status": "failed", "message": type(error).__name__}, "failed"
             _step(conn, run_id, order, stage, name, result["status"], result["message"],
                   round((time.perf_counter() - began) * 1000))

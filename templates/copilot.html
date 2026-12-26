@@ -1,3 +1,13 @@
-{% extends "base.html" %}{% block title %}How can I help with your money?{% endblock %}{% block page %}<div class="grid">{% for q in questions %}<a class="ask" href="{{ url_for('copilot', q=q) }}">{{ q }}</a>{% endfor %}</div>
-{% if reply %}<section><p><b>You:</b> {{ question }}</p><p><b>Copilot:</b> {{ reply }}</p></section>{% endif %}
-<section><form><input name="q" aria-label="Your question" placeholder="khana pe kitna kharch?" required> <button>Ask</button></form></section>{% endblock %}
+{% extends "base.html" %}{% block title %}How can I help with your money?{% endblock %}{% block page %}
+<div class="grid">{% for q in questions %}<a class="ask tilt-card" href="{{ url_for('copilot', q=q) }}">{{ q }}</a>{% endfor %}</div>
+{% if reply %}<section class="tilt-card"><p><b>You:</b> {{ question }}</p><p><b>Copilot:</b> {{ reply }}</p></section>{% endif %}
+<section class="tilt-card">
+  <form style="display:flex;gap:8px;flex-wrap:wrap"><input style="flex:1;min-width:220px" name="q" aria-label="Your question" placeholder="Ask in English or Hinglish — e.g. 'can I afford 2500?' or 'khana pe kitna kharch?'" required> <button>Ask</button></form>
+</section>
+{% if history %}
+<section class="tilt-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><h3>Recent conversation</h3><form method="post">{{ csrf() }}<button name="action" value="clear" class="ghost">Clear</button></form></div>
+  {% for h in history %}<p><b>You:</b> {{ h.question }}<br><span class="muted"><b>Copilot:</b> {{ h.answer }}</span></p>{% endfor %}
+</section>
+{% endif %}
+{% endblock %}

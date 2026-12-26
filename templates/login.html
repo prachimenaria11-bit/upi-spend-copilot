@@ -1,3 +1,21 @@
-{% extends "base.html" %}{% block body %}<main class="hero"><div class="card"><h1>{{ brand.PRODUCT_NAME }}</h1><p>{{ brand.TAGLINE }}</p>
-<form method="post">{{ csrf() }}<p><label>Username<br><input name="username" required></label></p><p><label>Password<br><input type="password" name="password" required></label></p>
-<button name="action" value="login">Log in</button> <button name="action" value="register">Create account</button></form></div></main>{% endblock %}
+{% extends "base.html" %}{% block body %}
+<main class="hero">
+  <div class="card tilt-card">
+    <span class="badge" style="margin-bottom:10px">Agentic AI • Personal Finance</span>
+    <h1>{{ brand.PRODUCT_NAME }}</h1>
+    <p class="muted">{{ brand.TAGLINE }}</p>
+    <form method="post">{{ csrf() }}
+      <p><label>Username<br><input name="username" placeholder="demo" required></label></p>
+      <p><label>Password<br><input type="password" name="password" placeholder="••••••••" required></label></p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button name="action" value="login" style="flex:1;justify-content:center">Log in</button>
+        <button name="action" value="register" class="ghost" style="flex:1;justify-content:center">Create account</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+      <button type="submit" name="action" value="demo" formnovalidate class="demo-btn" style="width:100%;justify-content:center">
+        <i data-lucide="zap"></i> Instant Demo Login (Pre-loaded Data)
+      </button>
+    </form>
+  </div>
+</main>
+{% endblock %}
