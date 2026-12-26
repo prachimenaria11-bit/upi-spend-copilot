@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Teach the Sorter{% endblock %}{% block page %}
+<section class="tilt-card">
+  <h3>Add a Persistent Merchant Rule</h3>
+  <p class="muted">Rules are stored in your user context and applied automatically during future uploads and agent runs.</p>
+  <form method="post" style="display:flex;gap:8px;flex-wrap:wrap">{{ csrf() }}
+    <input type="hidden" name="action" value="add">
+    <input name="pattern" placeholder="Merchant keyword (e.g. KIRANA, OM SWEETS)" required>
+    <select name="category">{% for c in brand.CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select>
+    <button>Save & Re-sort</button>
+  </form>
+</section>
+
+<div class="grid wide">
+  <section class="tilt-card">
+    <h3>Your Learned Rules</h3>
+    {% for r in rules %}
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)">
+      <span><code>{{ r.pattern }}</code> → <span class="badge ok">{{ r.category }}</span></span>
+      <form method="post">{{ csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ r.id }}"><button class="ghost">Delete</button></form>
+    </div>
+    {% else %}<p class="muted">No custom rules yet. Edit a category in Transactions or add one above.</p>{% endfor %}
+  </section>
+
+  <section class="tilt-card">
+    <h3>Uncategorised ("Other") Merchants</h3>
+    {% for u in unknowns %}
+    <p><b>{{ u.merchant_raw }}</b> ({{ u.cnt }} txns, {{ u.total|rupees }})</p>
+    {% else %}<p class="muted">Every merchant is sorted into a specific category.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

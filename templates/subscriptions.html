@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block title %}Subscriptions, Reminders & Refund Watcher{% endblock %}{% block page %}
+<div class="grid wide">
+  <section class="tilt-card">
+    <h3>Detected Monthly Subscriptions</h3>
+    {% for s in subs %}
+    <p><b>{{ s.merchant }}</b> — {{ s.amount|rupees }} (next: {{ s.expected_date }}) <span class="badge {{ 'ok' if s.status=='done' else 'warn' }}">{{ s.status }}</span></p>
+    {% else %}<p class="muted">No recurring monthly payments detected yet.</p>{% endfor %}
+    <a class="button ghost" href="{{ url_for('approvals') }}">Manage approvals</a>
+  </section>
+
+  <section class="tilt-card">
+    <h3>Confirmed Scheduled Reminders</h3>
+    {% for r in reminders %}
+    <p><i data-lucide="bell-ring"></i> <b>{{ r.merchant }}</b>: {{ r.amount_paise|rupees }} due {{ r.expected_date }}</p>
+    {% else %}<p class="muted">Approve a proposal in Approvals to schedule verified reminders.</p>{% endfor %}
+  </section>
+</div>
+
+<section class="tilt-card">
+  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px">
+    <div><h3>Refund Watcher (7-Day Verification)</h3><p class="muted">Matches failed debits against incoming credits of the exact same amount within 7 days.</p></div>
+    <form method="post">{{ csrf() }}<button name="action" value="followup" class="ghost">Load follow-up dataset</button></form>
+  </div>
+  <div class="scroll"><table>
+    <tr><th>Row</th><th>Merchant</th><th>Failed Date</th><th>Amount</th><th>Status</th><th>Matched Refund</th></tr>
+    {% for f in refunds %}
+    <tr>
+      <td>{{ f.source_row_id }}</td><td>{{ f.merchant_raw }}</td><td>{{ f.failed_date }}</td><td>{{ f.amount_paise|rupees }}</td>
+      <td><span class="badge {{ 'ok' if f.status=='refund_received' else 'bad' if f.status=='refund_pending' else 'warn' }}">{{ f.status|replace('_',' ')|title }}</span></td>
+      <td>{% if f.refund_id %}{{ f.refund_id }} ({{ f.refund_date }}){% else %}—{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="6">No failed payments found. Click <b>Load follow-up dataset</b> to test refund matching.</td></tr>{% endfor %}
+  </table></div>
+</section>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends "base.html" %}{% block title %}Goals & Safe-to-Spend Simulator{% endblock %}{% block page %}
+<form><label>Month <select name="month">{% for m in months %}<option {% if m==month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label> <button>Show</button></form>
+
+<div class="grid" style="margin-top:12px">
+  <section class="tilt-card"><h3>Monthly Inflow / Pool</h3><p class="big">{{ s.safe.pool|rupees }}</p></section>
+  <section class="tilt-card"><h3>Already Spent</h3><p class="big">{{ s.spent|rupees }}</p></section>
+  <section class="tilt-card"><h3>Goal Savings Reserve</h3><p class="big">{{ s.safe.goal_reserve|rupees }}</p></section>
+  <section class="tilt-card"><h3>Safe to Spend</h3><p class="big">{{ s.safe.remaining|rupees }}</p><span class="muted">~{{ s.safe.daily_allowance|rupees }}/day for {{ s.safe.days_left }} days</span></section>
+</div>
+
+<div class="grid wide">
+  <section class="tilt-card">
+    <h3>Can I Afford This?</h3>
+    <p class="muted">Simulate an expense before paying. No transaction is initiated and projections are estimates only.</p>
+    <form method="post" style="display:flex;gap:8px;flex-wrap:wrap">{{ csrf() }}
+      <input type="hidden" name="action" value="simulate"><input type="hidden" name="month" value="{{ month }}">
+      <input name="amount" inputmode="decimal" placeholder="Amount in ₹" required>
+      <select name="category">{% for c in brand.CATEGORIES %}<option>{{ c }}</option>{% endfor %}</select>
+      <button>Simulate</button>
+    </form>
+    {% if sim %}
+    <div style="margin-top:12px">
+      <span class="badge {{ sim.tone }}">{{ sim.verdict }}</span>
+      <p style="margin-top:8px">Safe-to-Spend: {{ sim.safe_before|rupees }} → <b>{{ sim.safe_after|rupees }}</b></p>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="tilt-card">
+    <h3>Create a Savings Goal</h3>
+    <form method="post" style="display:flex;gap:8px;flex-wrap:wrap">{{ csrf() }}
+      <input type="hidden" name="action" value="add">
+      <input name="title" placeholder="Goal (e.g. Emergency Fund)" required>
+      <input name="target" inputmode="decimal" placeholder="Target ₹" required>
+      <input name="saved" inputmode="decimal" placeholder="Saved ₹ (optional)">
+      <input type="date" name="target_date" aria-label="Target date">
+      <button>Add goal</button>
+    </form>
+  </section>
+</div>
+
+<div class="grid wide">
+  {% for g in goals %}
+  {% set pct = (g.saved_paise * 100 // g.target_paise) if g.target_paise else 0 %}
+  <section class="tilt-card">
+    <h3>{{ g.title }} <span class="badge ok">{{ pct }}%</span></h3>
+    <p>{{ g.saved_paise|rupees }} saved of {{ g.target_paise|rupees }}{% if g.target_date %} • Due {{ g.target_date }}{% endif %}</p>
+    <progress max="100" value="{{ [pct, 100]|min }}"></progress>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <form method="post" style="display:flex;gap:6px">{{ csrf() }}<input type="hidden" name="action" value="topup"><input type="hidden" name="id" value="{{ g.id }}"><input name="amount" inputmode="decimal" placeholder="+ ₹" style="width:100px" required> <button>Add</button></form>
+      <form method="post">{{ csrf() }}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ g.id }}"><button class="ghost">Remove</button></form>
+    </div>
+  </section>
+  {% else %}<section class="tilt-card"><p>No savings goals yet. Create one above to link it with your Safe-to-Spend plan.</p></section>{% endfor %}
+</div>
+{% endblock %}

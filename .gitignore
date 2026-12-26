@@ -1,6 +1,18 @@
+# Environment and secrets
 .env
-data/copilot.db
+.venv/
+
+# Python cache
 __pycache__/
 .pytest_cache/
-.venv/
+
+# Local databases
+*.db
+*.sqlite
+
+# Temporary files
 data/pending_*
+*.zip
+
+# Local scripts
+apply_upgrades.py
