@@ -94,7 +94,7 @@ def test_approval_verification_rollback_and_audit(client, monkeypatch):
     assert count() == 1 and db.execute("SELECT COUNT(*) FROM actions").fetchone()[0] == 5
     monkeypatch.setattr(orchestrator.memory_verification_agent, "verify", lambda *a: False)
     assert "failed" in orchestrator.decide(db, 1, ids[2], True) and count() == 1
-    assert db.execute("SELECT COUNT(*) FROM agent_steps WHERE status='failed'").fetchone()[0] == 1
+    assert db.execute("SELECT COUNT(*) FROM agent_steps WHERE status='failed'").fetchone()[0] == 2  # execute and verify
     assert "intact" in audit_service.verify(db)
     with db:
         db.execute("UPDATE audit_log SET event='edited' WHERE id=1")
