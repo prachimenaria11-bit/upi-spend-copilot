@@ -1,0 +1,67 @@
+{
+  "valid_rows": 395,
+  "invalid_rows": 3,
+  "monthly_spend_paise": {
+    "2026-10": 4609900,
+    "2026-11": 5070600,
+    "2026-12": 4828400
+  },
+  "duplicate_pairs": [
+    [
+      "R0369",
+      "R0370"
+    ],
+    [
+      "R0371",
+      "R0372"
+    ],
+    [
+      "R0373",
+      "R0374"
+    ],
+    [
+      "R0375",
+      "R0376"
+    ],
+    [
+      "R0377",
+      "R0378"
+    ],
+    [
+      "R0379",
+      "R0380"
+    ]
+  ],
+  "unusual_ids": [
+    "R0381",
+    "R0382",
+    "R0383",
+    "R0384",
+    "R0385"
+  ],
+  "categories": {
+    "Swiggy": "Food",
+    "Zomato": "Food",
+    "Chai Point": "Food",
+    "Uber": "Travel",
+    "Metro Card": "Travel",
+    "Amazon": "Shopping",
+    "Flipkart": "Shopping",
+    "BookMyShow": "Entertainment",
+    "Netflix": "Entertainment",
+    "Spotify": "Entertainment",
+    "House Rent": "Bills",
+    "Jio Recharge": "Bills",
+    "Electricity Board": "Bills",
+    "RAJU ENT 0392": "Other",
+    "MS KIRANA 11": "Other",
+    "SHREE TRDRS": "Other",
+    "PAYTMQR 88213": "Other",
+    "GUPTA GEN STR": "Other",
+    "VK SERVICES": "Other",
+    "NEW BOMBAY STL": "Other",
+    "AK MOBILES 7": "Other",
+    "SAI AGENCY": "Other",
+    "OM SWEETS 45": "Other"
+  }
+}

@@ -15,3 +15,8 @@ macOS / Linux:
 
 Open http://127.0.0.1:5000. Tests: run `python -m pytest` with the same .venv Python.
 Fonts load from Google Fonts; offline, system fonts are used.
+
+## Phase 2: data
+After installing, run `python -m database.seed` with the .venv Python (same command style as above).
+It creates data/copilot.db and loads the synthetic data. Demo credentials (for later sign-in): demo / demo-only-1234.
+The upload page is planned for Phase 3.

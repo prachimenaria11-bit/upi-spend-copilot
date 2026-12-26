@@ -1,0 +1,4 @@
+source_row_id,Date,Time,Paid_To,Amount,Type,Txn_ID,Status
+F1,2026-12-28,11:00,Flipkart,600,debit,UPI900001,failed
+F2,2026-12-29,09:30,Flipkart,600,credit,UPI900002,refund_received
+F3,2026-12-30,18:00,Uber,220,debit,UPI900003,failed
