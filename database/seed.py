@@ -2,7 +2,7 @@
 from werkzeug.security import generate_password_hash
 
 from database.db import DB_PATH, ROOT, connect
-from services import analytics_service
+import orchestrator
 from services.transaction_service import import_csv
 
 
@@ -17,8 +17,7 @@ def seed(path=DB_PATH):
         report = import_csv(conn, user, sample.name, sample.read_bytes())
     except ValueError as error:
         report = str(error)
-    with conn:  # categorise and raise cases; safe to run again
-        analytics_service.process(conn, user)
+    orchestrator.run(conn, user, "sample_load")
     conn.close()
     return report
 

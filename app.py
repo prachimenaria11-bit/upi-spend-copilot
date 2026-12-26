@@ -6,8 +6,9 @@ from markupsafe import Markup
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import config
+import orchestrator
 from database.db import DB_PATH, ROOT, connect
-from services import analytics_service, audit_service
+from services import analytics_service, audit_service, copilot_service
 from services.transaction_service import import_csv, to_paise
 from utils.money import rupees
 
@@ -90,8 +91,8 @@ def dashboard():
 
 def load(name, data):
     report = import_csv(db(), session["user"], name, data)
+    orchestrator.run(db(), session["user"], "upload")
     with db():
-        analytics_service.process(db(), session["user"])
         audit_service.log(db(), session["user"], "import", file=name, accepted=report["accepted"], rejected=report["rejected"])
     flash(f"Imported {report['accepted']} rows. Rejected {report['rejected']}.")
 
@@ -107,7 +108,7 @@ def upload():
                 load("synthetic_transactions.csv", (ROOT / "data" / "synthetic_transactions.csv").read_bytes())
             elif action == "reset":
                 with db():
-                    for table in ("case_decisions", "flags", "transactions", "import_batches"):
+                    for table in ("case_decisions", "flags", "refund_records", "reminders", "actions", "transactions", "import_batches"):
                         db().execute(f"DELETE FROM {table} WHERE user_id=?", (user,))
                     audit_service.log(db(), user, "data_reset")
                 flash("Your transactions and cases were removed. Budgets and the audit log were kept.")
@@ -190,6 +191,43 @@ def budgets():
         return redirect(url_for("budgets", month=chosen))
     return render_template("budgets.html", month=chosen, months=months,
                            s=analytics_service.summary(db(), session["user"], chosen))
+
+
+@app.route("/approvals", methods=["GET", "POST"])
+def approvals():
+    if request.method == "POST":
+        message = orchestrator.decide(db(), session["user"], request.form["id"], request.form["decision"] == "approve")
+        if message is None:
+            abort(404)
+        flash(message)
+        return redirect(url_for("approvals"))
+    rows = db().execute("SELECT *, json_extract(payload_json,'$.merchant') AS merchant, json_extract(payload_json,'$.amount_paise') AS amount, "
+                        "json_extract(payload_json,'$.expected_date') AS due FROM actions WHERE user_id=? ORDER BY status!='pending', id",
+                        (session["user"],)).fetchall()
+    return render_template("approvals.html", rows=rows)
+
+
+@app.route("/agents", methods=["GET", "POST"])
+def agents():
+    if request.method == "POST":
+        orchestrator.run(db(), session["user"], "manual_recalc")
+        return redirect(url_for("agents"))
+    runs = db().execute("SELECT * FROM agent_runs WHERE user_id=? ORDER BY id DESC LIMIT 5", (session["user"],)).fetchall()
+    steps = {r["run_id"]: db().execute("SELECT * FROM agent_steps WHERE run_id=? ORDER BY step_order", (r["run_id"],)).fetchall() for r in runs}
+    return render_template("agents.html", runs=runs, steps=steps)
+
+
+@app.get("/audit")
+def audit():
+    rows = db().execute("SELECT * FROM audit_log WHERE user_id=? ORDER BY id DESC LIMIT 20", (session["user"],)).fetchall()
+    return render_template("audit.html", rows=rows, result=audit_service.verify(db()) if "verify" in request.args else None)
+
+
+@app.get("/copilot")
+def copilot():
+    question = request.args.get("q", "").strip()
+    reply = copilot_service.answer(db(), session["user"], question) if question else None
+    return render_template("copilot.html", questions=copilot_service.QUESTIONS, question=question, reply=reply)
 
 
 if __name__ == "__main__":

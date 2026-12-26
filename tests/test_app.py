@@ -75,3 +75,29 @@ def test_seeded_demo_account_is_ready_to_use(tmp_path):
     db = connect(path)
     assert db.execute("SELECT COUNT(*) FROM transactions WHERE category IS NULL").fetchone()[0] == 0
     assert db.execute("SELECT COUNT(*) FROM flags").fetchone()[0] == len(KEY["unusual_ids"]) + len(KEY["duplicate_pairs"])
+
+
+def test_approval_verification_rollback_and_audit(client, monkeypatch):
+    import orchestrator
+    from services import audit_service
+    register(client)
+    post(client, "/upload", action="sample")
+    db = connect(app.config["DB_PATH"])
+    ids = [r[0] for r in db.execute("SELECT id FROM actions ORDER BY id")]
+    count = lambda: db.execute("SELECT COUNT(*) FROM reminders").fetchone()[0]
+    assert len(ids) == 5 and count() == 0
+    assert orchestrator.decide(db, 999, ids[0], True) is None
+    assert "verified" in orchestrator.decide(db, 1, ids[0], True)
+    assert orchestrator.decide(db, 1, ids[0], True) is None and count() == 1
+    orchestrator.decide(db, 1, ids[1], False)
+    orchestrator.run(db, 1, "manual_recalc")
+    assert count() == 1 and db.execute("SELECT COUNT(*) FROM actions").fetchone()[0] == 5
+    monkeypatch.setattr(orchestrator.memory_verification_agent, "verify", lambda *a: False)
+    assert "failed" in orchestrator.decide(db, 1, ids[2], True) and count() == 1
+    assert db.execute("SELECT COUNT(*) FROM agent_steps WHERE status='failed'").fetchone()[0] == 1
+    assert "intact" in audit_service.verify(db)
+    with db:
+        db.execute("UPDATE audit_log SET event='edited' WHERE id=1")
+    assert "broken at entry 1" in audit_service.verify(db)
+    for path in ["/approvals", "/agents", "/audit?verify=1", "/copilot?q=food"]:
+        assert client.get(path).status_code == 200

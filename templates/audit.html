@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Audit log{% endblock %}{% block page %}<p>Tamper-evident, not tamper-proof: each entry carries the hash of the one before it.</p><form><button name="verify" value="1">Verify chain</button></form>{% if result %}<p><b>{{ result }}</b></p>{% endif %}
+<section class="scroll"><table>{% for e in rows %}<tr><td>{{ e.id }}</td><td>{{ e.event }}</td><td>{{ e.timestamp[:19] }}</td><td><code>{{ e.entry_hash[:16] }}</code></td></tr>{% endfor %}</table></section>{% endblock %}

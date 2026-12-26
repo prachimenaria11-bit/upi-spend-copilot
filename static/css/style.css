@@ -30,3 +30,5 @@ progress{width:100%;accent-color:var(--acc)}
 .msg{margin:0;padding:9px 20px;background:#d5a34a;color:#252B32}
 footer{text-align:center;padding:10px;font-size:12px}
 @media(max-width:700px){.shell{display:block}aside{min-height:0;display:flex;flex-wrap:wrap;gap:4px}aside h2{width:100%}aside small{display:none}aside button{margin:0}}
+.ask{display:block;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px;color:var(--ink);text-decoration:none}.ask:hover{border-color:#d5a34a}
+.steps{list-style:none;padding:0;margin:0}.steps li{border-left:3px solid #64866f;padding:2px 0 8px 12px}.steps li.failed{border-color:#b85c55}

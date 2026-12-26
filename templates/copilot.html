@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}How can I help with your money?{% endblock %}{% block page %}<div class="grid">{% for q in questions %}<a class="ask" href="{{ url_for('copilot', q=q) }}">{{ q }}</a>{% endfor %}</div>
+{% if reply %}<section><p><b>You:</b> {{ question }}</p><p><b>Copilot:</b> {{ reply }}</p></section>{% endif %}
+<section><form><input name="q" aria-label="Your question" placeholder="khana pe kitna kharch?" required> <button>Ask</button></form></section>{% endblock %}
