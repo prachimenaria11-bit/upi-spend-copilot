@@ -65,3 +65,13 @@ def test_users_cannot_touch_each_other_and_correction_is_logged(client):
     register(client, "ravi")
     assert post(client, "/transactions", id=1, category="Food").status_code == 404
     assert "Swiggy" not in client.get("/transactions").get_data(as_text=True)
+
+
+def test_seeded_demo_account_is_ready_to_use(tmp_path):
+    from database.seed import seed
+    path = tmp_path / "seed.db"
+    seed(path)
+    seed(path)
+    db = connect(path)
+    assert db.execute("SELECT COUNT(*) FROM transactions WHERE category IS NULL").fetchone()[0] == 0
+    assert db.execute("SELECT COUNT(*) FROM flags").fetchone()[0] == len(KEY["unusual_ids"]) + len(KEY["duplicate_pairs"])
