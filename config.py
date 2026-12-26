@@ -12,3 +12,10 @@ NAV = ["Dashboard", "Transactions", "Analytics", "Spending Cases", "AI Copilot",
        "Safe-to-Spend", "Can I Afford This?", "Reminders", "Teach the Sorter",
        "Smart Insights", "Agent Activity", "Audit Log", "Settings"]
 SECRET_KEY = os.getenv("SECRET_KEY") or os.urandom(32)
+
+CATEGORIES = ["Food", "Travel", "Shopping", "Entertainment", "Bills", "Other"]
+RULES = {"Food": ["SWIGGY", "ZOMATO", "DOMINOS", "CHAI", "CAFE", "RESTAURANT"],
+         "Travel": ["UBER", "OLA", "IRCTC", "METRO", "FUEL"],
+         "Shopping": ["AMAZON", "FLIPKART", "MYNTRA"],
+         "Entertainment": ["NETFLIX", "SPOTIFY", "PRIME VIDEO", "BOOKMYSHOW"],
+         "Bills": ["ELECTRICITY", "JIO", "AIRTEL", "RENT", "INSURANCE"]}

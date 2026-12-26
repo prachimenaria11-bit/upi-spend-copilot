@@ -19,3 +19,7 @@ header{display:flex;justify-content:space-between;align-items:center}
 section{background:var(--card);border:1px solid var(--line);padding:16px;margin-bottom:14px}
 footer{text-align:center;padding:12px;font-size:13px}
 @media(max-width:600px){.shell{display:block}aside{min-height:0}aside span{display:none}}
+input,select{font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);max-width:100%}
+.msg{margin:0;padding:10px 20px;background:var(--amber);color:#252B32}.big{font-size:22px;margin:4px 0}
+.wide{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}progress{width:100%}
+main{min-width:0}.scroll{overflow-x:auto}td{padding:6px;border-bottom:1px solid var(--line)}aside button{margin-top:10px}

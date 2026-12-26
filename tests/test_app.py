@@ -1,0 +1,67 @@
+import json
+
+import pytest
+
+from app import app
+from database.db import ROOT, connect
+
+KEY = json.loads((ROOT / "data" / "answer_key.json").read_text())
+
+
+@pytest.fixture
+def client(tmp_path):
+    app.config["DB_PATH"] = tmp_path / "t.db"
+    return app.test_client()
+
+
+def post(client, url, **form):
+    with client.session_transaction() as s:
+        s["csrf"] = "t"
+    return client.post(url, data={"csrf": "t", **form}, follow_redirects=True)
+
+
+def register(client, name="asha"):
+    return post(client, "/", username=name, password="password123", action="register")
+
+
+def test_pages_need_login_and_posts_need_token(client):
+    for path in ["/dashboard", "/transactions", "/cases", "/budgets", "/upload"]:
+        assert client.get(path).status_code == 302
+    assert client.post("/", data={}).status_code == 400
+
+
+def test_detection_and_categories_match_answer_key(client):
+    register(client)
+    post(client, "/upload", action="sample")
+    db = connect(app.config["DB_PATH"])
+    ids = lambda kind: {r[0] for r in db.execute("SELECT t.source_row_id FROM flags f JOIN transactions t "
+                                                 "ON t.id=f.transaction_id WHERE flag_type=?", (kind,))}
+    assert ids("unusual") == set(KEY["unusual_ids"])
+    assert ids("duplicate") == {p[1] for p in KEY["duplicate_pairs"]}
+    for name, category in db.execute("SELECT merchant_raw, category FROM transactions WHERE txn_type='debit'"):
+        assert category == KEY["categories"][name]
+    for path in ["/dashboard", "/transactions", "/cases", "/budgets"]:
+        assert client.get(path).status_code == 200
+
+
+def test_budget_levels(client):
+    from services.analytics_service import summary
+    register(client)
+    post(client, "/upload", action="sample")
+    db = connect(app.config["DB_PATH"])
+    used = summary(db, 1, "2026-12")["categories"]["Food"]
+    for limit, status in [(used * 2, "OK"), (used * 100 // 80, "Warning"), (used, "Warning"), (used - 1, "Over budget")]:
+        post(client, "/budgets", category="Food", month="2026-12", limit=f"{limit / 100:.2f}")
+        assert summary(db, 1, "2026-12")["budgets"][0]["status"] == status
+
+
+def test_users_cannot_touch_each_other_and_correction_is_logged(client):
+    register(client)
+    post(client, "/upload", action="sample")
+    assert post(client, "/transactions", id=1, category="Bills").status_code == 200
+    db = connect(app.config["DB_PATH"])
+    assert db.execute("SELECT COUNT(*) FROM audit_log WHERE event='category_changed'").fetchone()[0] == 1
+    post(client, "/logout")
+    register(client, "ravi")
+    assert post(client, "/transactions", id=1, category="Food").status_code == 404
+    assert "Swiggy" not in client.get("/transactions").get_data(as_text=True)

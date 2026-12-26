@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Upload data{% endblock %}{% block page %}
+<section><form method="post" enctype="multipart/form-data">{{ csrf() }}<label>CSV file <input type="file" name="file" accept=".csv" required></label> <button name="action" value="preview">Preview</button></form></section>
+{% if report %}<section><p>Received {{ report.received }}, accepted {{ report.accepted }}, rejected {{ report.rejected }}, needs review {{ report.needs_review }}.</p>
+{% for r in report.preview %}<p>{{ r.txn_date }} {{ r.merchant_raw }} {{ r.amount_paise|rupees }}</p>{% endfor %}{% for e in report.errors %}<p>Line {{ e.line }}: {{ e.reason }}</p>{% endfor %}
+<form method="post">{{ csrf() }}<button name="action" value="confirm">Import accepted rows</button></form></section>{% endif %}
+<section><form method="post">{{ csrf() }}<button name="action" value="sample">Load sample data</button> <button name="action" value="reset">Reset my data</button></form></section>{% endblock %}

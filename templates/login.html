@@ -1,11 +1,3 @@
-{% extends "base.html" %}
-{% block body %}
-<main class="hero">
-  <div class="card">
-    <h1>{{ brand.PRODUCT_NAME }}</h1>
-    <p>{{ brand.TAGLINE }}</p>
-    <p>Sign in and registration are planned for a later phase.</p>
-    <a class="button" href="{{ url_for('dashboard') }}">View the dashboard layout</a>
-  </div>
-</main>
-{% endblock %}
+{% extends "base.html" %}{% block body %}<main class="hero"><div class="card"><h1>{{ brand.PRODUCT_NAME }}</h1><p>{{ brand.TAGLINE }}</p>
+<form method="post">{{ csrf() }}<p><label>Username<br><input name="username" required></label></p><p><label>Password<br><input type="password" name="password" required></label></p>
+<button name="action" value="login">Log in</button> <button name="action" value="register">Create account</button></form></div></main>{% endblock %}
