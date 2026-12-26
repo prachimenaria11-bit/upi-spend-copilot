@@ -82,7 +82,9 @@ def month():
 @app.get("/dashboard")
 def dashboard():
     chosen, months = month()
-    return render_template("dashboard.html", month=chosen, months=months,
+    older = [m for m in months if m < chosen]
+    previous = analytics_service.summary(db(), session["user"], older[0])["daily"] if older else {}
+    return render_template("dashboard.html", month=chosen, months=months, previous=previous,
                            s=analytics_service.summary(db(), session["user"], chosen))
 
 

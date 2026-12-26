@@ -10,14 +10,14 @@
 <body>
   {% with messages = get_flashed_messages() %}{% for m in messages %}<p class="msg" role="status">{{ m }}</p>{% endfor %}{% endwith %}
   {% block body %}
-  <div class="shell"><aside><h2>{{ brand.PRODUCT_NAME }}</h2>
-    {% set links = {'Dashboard':'dashboard','Transactions':'transactions','Spending Cases':'cases','Budget Planner':'budgets'} %}
-    {% for item in brand.NAV %}{% if item in links %}<a href="{{ url_for(links[item]) }}" {% if request.endpoint==links[item] %}aria-current="page"{% endif %}>{{ item }}</a>{% else %}<span>{{ item }} <small>planned</small></span>{% endif %}{% endfor %}
-    <a href="{{ url_for('upload') }}">Upload data</a>
+  <div class="shell"><aside><h2>Spend Copilot</h2>
+    {% for group, items in [('Overview', [('dashboard','Dashboard','layout-dashboard')]), ('Transactions', [('transactions','All transactions','list'), ('cases','Spending cases','search'), ('upload','Upload data','upload')]), ('Planning', [('budgets','Budget planner','wallet')])] %}
+    <small>{{ group }}</small>{% for end, label, icon in items %}<a href="{{ url_for(end) }}" {% if request.endpoint==end %}aria-current="page"{% endif %}><i data-lucide="{{ icon }}"></i>{{ label }}</a>{% endfor %}{% endfor %}
     <form method="post" action="{{ url_for('logout') }}">{{ csrf() }}<button>Log out</button></form></aside>
-  <main><header><h1>{% block title %}{% endblock %}</h1><button id="theme">Light / dark</button></header>{% block page %}{% endblock %}</main></div>
+  <main><header><h1>{% block title %}{% endblock %}</h1><select id="palette" aria-label="Theme"><option value="warm">Warm Professional</option><option value="midnight">Modern Midnight</option><option value="minimal">Fresh Minimal</option></select><button id="theme">Light / dark</button></header>{% block page %}{% endblock %}</main></div>
   {% endblock %}
   <footer>{{ brand.FOOTER }}</footer>
+  <script src="{{ url_for('static', filename='vendor/lucide.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 </html>
