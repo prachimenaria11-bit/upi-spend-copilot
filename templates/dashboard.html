@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="shell">
+  <aside>
+    <h2>{{ brand.PRODUCT_NAME }}</h2>
+    <a href="{{ url_for('dashboard') }}" aria-current="page">{{ brand.NAV[0] }}</a>
+    {% for item in brand.NAV[1:] %}<span>{{ item }} <small>planned</small></span>{% endfor %}
+  </aside>
+  <main>
+    <header><h1>{{ brand.NAV[0] }}</h1><button id="theme">Light / dark</button></header>
+    <div class="grid">
+      {% for title in ["Total spent", "Total received", "Transactions", "Unusual", "Pending refunds"] %}
+      <section><h3>{{ title }}</h3><p>No data yet</p></section>
+      {% endfor %}
+    </div>
+    <section><h3>Monthly spending trend</h3><p>Charts appear after the data is loaded (planned).</p></section>
+  </main>
+</div>
+{% endblock %}
