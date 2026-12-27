@@ -424,8 +424,7 @@ These are **not implemented yet**:
 
 | Name | Contribution |
 |---|---|
-| [Prachi Menaria](https://github.com/prachimenaria11-bit) | _TODO: describe your role_ |
-| _TODO: teammate name, or delete this row_ | _TODO: their contribution_ |
+| [Prachi Menaria](https://github.com/prachimenaria11-bit) | _TODO: developer |
 
 ## Acknowledgements
 
@@ -433,5 +432,5 @@ These are **not implemented yet**:
 - [Chart.js](https://www.chartjs.org/), MIT License ([copy](static/vendor/LICENSE.md))
 - [Lucide](https://lucide.dev/), ISC License ([copy](static/vendor/LUCIDE-LICENSE))
 - [Inter](https://fonts.google.com/specimen/Inter) and [DM Serif Display](https://fonts.google.com/specimen/DM+Serif+Display) from Google Fonts
-- Background image: _TODO: add the source of `static/img/workspace.jpg`_
-- _TODO: mention any mentors, tutorials or AI tools that helped_
+
+
